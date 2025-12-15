@@ -15,8 +15,216 @@ from data_manager import DataManager
 st.set_page_config(
     page_title="Stock Portfolio Suggestion Engine",
     page_icon="📈",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
+
+# Custom CSS for enhanced UI
+st.markdown("""
+    <style>
+    /* Global typography */
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* App background (light theme with stock image) */
+    .stApp {
+        background-image: linear-gradient(
+            to bottom right,
+            rgba(102, 126, 234, 0.15),
+            rgba(118, 75, 162, 0.15)
+        ), url('https://images.unsplash.com/photo-1518544887688-4e3f7bdff1ab?auto=format&fit=crop&w=1600&q=80');
+        background-size: cover;
+        background-attachment: fixed;
+        background-position: center;
+    }
+
+    /* Main area */
+    .main {
+        padding: 2rem 1rem;
+        background-color: rgba(255, 255, 255, 0.92);
+        border-radius: 12px;
+        margin: 1.5rem;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+    
+    /* Header styling */
+    h1 {
+        color: #1f77b4;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    h2 {
+        color: #2c3e50;
+        font-weight: 600;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        border-bottom: 3px solid #3498db;
+        padding-bottom: 0.5rem;
+    }
+    
+    h3 {
+        color: #34495e;
+        font-weight: 600;
+        margin-top: 1.5rem;
+    }
+    
+    /* Sidebar padding (class name may change between Streamlit versions) */
+    .css-1d391kg, .css-1lcbmhc {
+        padding-top: 2rem !important;
+    }
+    
+    /* Sidebar background */
+    section[data-testid="stSidebar"] {
+        background-color: rgba(255, 255, 255, 0.9) !important;
+        backdrop-filter: blur(6px);
+        border-right: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    /* Button styling */
+    .stButton>button {
+        width: 100%;
+        border-radius: 8px;
+        height: 3rem;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .stButton>button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    /* Info boxes */
+    .stInfo {
+        background-color: #e8f4f8;
+        border-left: 4px solid #3498db;
+        border-radius: 5px;
+        padding: 1rem;
+    }
+    
+    .stSuccess {
+        background-color: #d4edda;
+        border-left: 4px solid #28a745;
+        border-radius: 5px;
+        padding: 1rem;
+    }
+    
+    .stWarning {
+        background-color: #fff3cd;
+        border-left: 4px solid #ffc107;
+        border-radius: 5px;
+        padding: 1rem;
+    }
+    
+    .stError {
+        background-color: #f8d7da;
+        border-left: 4px solid #dc3545;
+        border-radius: 5px;
+        padding: 1rem;
+    }
+    
+    /* Dataframe styling */
+    .dataframe {
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    /* Strategy cards */
+    .strategy-card {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        padding: 1rem;
+        border-radius: 10px;
+        text-align: center;
+        margin: 0.5rem 0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+    }
+    
+    .strategy-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    /* Metric cards */
+    [data-testid="stMetricValue"] {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1f77b4;
+    }
+    
+    [data-testid="stMetricDelta"] {
+        font-size: 1rem;
+        font-weight: 600;
+    }
+    
+    /* Sidebar input styling */
+    .stNumberInput>div>div>input {
+        border-radius: 8px;
+        border: 2px solid #e0e0e0;
+        padding: 0.5rem;
+    }
+    
+    .stNumberInput>div>div>input:focus {
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+    
+    /* Checkbox styling */
+    .stCheckbox {
+        margin: 0.5rem 0;
+    }
+    
+    /* Expander styling */
+    .streamlit-expanderHeader {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    
+    /* Chart container */
+    .js-plotly-plot {
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    /* Hide Streamlit branding */
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+    header {visibility: hidden;}
+    
+    /* Custom divider */
+    hr {
+        border: none;
+        height: 2px;
+        background: linear-gradient(to right, transparent, #3498db, transparent);
+        margin: 2rem 0;
+    }
+    
+    /* Welcome message styling */
+    .welcome-box {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem;
+        border-radius: 15px;
+        color: white;
+        text-align: center;
+        margin: 2rem 0;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    
+    /* Portfolio summary cards */
+    .portfolio-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin: 1rem 0;
+        border-left: 4px solid #3498db;
+    }
+    </style>
+    """, unsafe_allow_html=True)
 
 # Initialize session state
 if 'portfolio_created' not in st.session_state:
@@ -30,16 +238,16 @@ if 'portfolio_data' not in st.session_state:
 portfolio_engine = PortfolioEngine()
 data_manager = DataManager()
 
-# Title and header
-st.title("📈 Stock Portfolio Suggestion Engine")
-st.markdown("---")
+# Simple title and subtitle (no emojis)
+st.title("Stock Portfolio Suggestion Engine")
+st.caption("Create and track your investment portfolio with real-time data")
 
-# Sidebar for user inputs
+# Sidebar for user inputs (simpler, no gradient card)
 with st.sidebar:
     st.header("Investment Parameters")
     
-    # Investment amount input (use suggested if available)
-    default_amount = st.session_state.get('suggested_amount', 5000.0) if 'suggested_amount' in st.session_state else 5000.0
+    # Investment amount input (persist value in session state)
+    default_amount = st.session_state.get('investment_input', 5000.0)
     investment_amount = st.number_input(
         "Investment Amount (USD)",
         min_value=0.0,
@@ -49,11 +257,6 @@ with st.sidebar:
         key="investment_input"
     )
     
-    # Clear suggested amount if user manually changes input
-    if 'suggested_amount' in st.session_state and investment_amount != st.session_state.suggested_amount:
-        if st.session_state.suggested_amount != 5000.0:  # Don't clear on initial load
-            del st.session_state.suggested_amount
-    
     # Validate minimum investment
     is_valid, message = portfolio_engine.validate_investment_amount(investment_amount)
     if not is_valid:
@@ -61,9 +264,11 @@ with st.sidebar:
     else:
         st.success(message)
     
-    # Strategy selection
-    st.subheader("Select Investment Strategies")
-    st.caption("Choose 1 or 2 strategies")
+    # Strategy selection with enhanced styling
+    st.markdown("---")
+    st.markdown("### Select Investment Strategies")
+    st.markdown("<p style='color: #7f8c8d; font-size: 0.9rem; margin-bottom: 1rem;'>Choose 1 or 2 strategies</p>", 
+                unsafe_allow_html=True)
     
     all_strategies = get_all_strategies()
     selected_strategies = []
@@ -79,7 +284,7 @@ with st.sidebar:
     
     # Extra Feature: Investment Amount Optimizer
     if is_valid and 1 <= len(selected_strategies) <= 2:
-        if st.button("💡 Get Optimal Investment Suggestion", help="Suggests an amount that minimizes leftover cash"):
+        if st.button("Get Optimal Investment Suggestion", help="Suggests an amount that minimizes leftover cash"):
             with st.spinner("Calculating optimal investment amount..."):
                 stocks_dict = get_stocks_for_strategies(selected_strategies)
                 stocks_list = list(stocks_dict.keys())
@@ -94,36 +299,40 @@ with st.sidebar:
                     prices
                 )
                 
-                if suggestion["suggested_amount"] != investment_amount:
-                    st.info("💡 **Investment Optimizer Suggestion**")
-                    st.write(f"**Suggested Amount:** ${suggestion['suggested_amount']:,.2f}")
-                    st.write(f"**Leftover Cash:** ${suggestion['leftover_cash']:,.2f}")
-                    st.write(f"**Investment Efficiency:** {suggestion['efficiency']:.1f}%")
-                    st.write(f"**Actual Invested:** ${suggestion['actual_invested']:,.2f}")
-                    
-                    if suggestion['leftover_cash'] < suggestion['original_leftover']:
-                        st.success(f"✅ This suggestion reduces leftover cash by ${suggestion['original_leftover'] - suggestion['leftover_cash']:,.2f}")
-                    
-                    if st.button("✅ Use Suggested Amount", key="use_suggested"):
-                        st.session_state.suggested_amount = suggestion["suggested_amount"]
-                        # Update the number input value directly so it reflects immediately
-                        st.session_state["investment_input"] = suggestion["suggested_amount"]
-                        st.rerun()
-                else:
-                    st.success(f"✅ Your current amount (${investment_amount:,.2f}) is already optimal!")
-                    st.write(f"**Leftover Cash:** ${suggestion['leftover_cash']:,.2f}")
-                    st.write(f"**Investment Efficiency:** {suggestion['efficiency']:.1f}%")
+                st.markdown("""
+                    <div style='background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                                padding: 1.5rem; border-radius: 10px; color: white; margin: 1rem 0;'>
+                        <h4 style='color: white; margin: 0 0 1rem 0;'>Investment Optimizer Suggestion</h4>
+                    </div>
+                """, unsafe_allow_html=True)
+                
+                col1, col2 = st.columns(2)
+                with col1:
+                    st.metric("Suggested Amount", f"${suggestion['suggested_amount']:,.2f}")
+                    st.metric("Leftover Cash", f"${suggestion['leftover_cash']:,.2f}")
+                with col2:
+                    st.metric("Investment Efficiency", f"{suggestion['efficiency']:.1f}%")
+                    st.metric("Actual Invested", f"${suggestion['actual_invested']:,.2f}")
+                
+                if suggestion['leftover_cash'] < suggestion['original_leftover']:
+                    improvement = suggestion['original_leftover'] - suggestion['leftover_cash']
+                    st.success(f"This suggestion reduces leftover cash by ${improvement:,.2f}")
     
-    # Create portfolio button
+    # Create portfolio button with enhanced styling
+    st.markdown("<br>", unsafe_allow_html=True)
     create_portfolio = st.button(
         "Create Portfolio",
         type="primary",
-        disabled=not is_valid or len(selected_strategies) == 0 or len(selected_strategies) > 2
+        disabled=not is_valid or len(selected_strategies) == 0 or len(selected_strategies) > 2,
+        use_container_width=True
     )
 
 # Main content area
 if create_portfolio and is_valid and 1 <= len(selected_strategies) <= 2:
     with st.spinner("Creating portfolio and fetching stock data..."):
+        # Use the current value from the input (already updated if user clicked \"Use Suggested Amount\")
+        investment_amount = st.session_state.get("investment_input", investment_amount)
+        
         # Get stocks for selected strategies
         stocks_dict = get_stocks_for_strategies(selected_strategies)
         stocks_list = list(stocks_dict.keys())
@@ -173,7 +382,7 @@ if create_portfolio and is_valid and 1 <= len(selected_strategies) <= 2:
                 days=4  # Backfill 4 previous days to get total of 5 days
             )
             if backfilled > 0:
-                st.success(f"✅ Loaded {backfilled} day(s) of historical data!")
+                st.success(f"Loaded {backfilled} day(s) of historical data!")
         
         st.success("Portfolio created successfully!")
         st.rerun()
@@ -186,9 +395,8 @@ if st.session_state.portfolio_created and st.session_state.portfolio_data:
     if 'portfolio_rendered' not in st.session_state:
         st.session_state.portfolio_rendered = True
     
-    # Main header with better styling
-    st.markdown("## 📊 Your Portfolio")
-    st.markdown("---")
+    # Simple section header for portfolio
+    st.subheader("Your Portfolio")
     
     # Portfolio summary in a container
     with st.container():
@@ -200,45 +408,58 @@ if st.session_state.portfolio_created and st.session_state.portfolio_data:
         
         st.markdown("### 💰 Portfolio Summary")
         
-        # Portfolio summary metrics
+        # Simple, clean summary metrics
         col1, col2, col3 = st.columns(3)
         with col1:
             st.metric(
-                "Investment Amount",
-                f"${portfolio_data['investment_amount']:,.2f}"
+                label="Investment Amount",
+                value=f"${portfolio_data['investment_amount']:,.2f}"
             )
         with col2:
             st.metric(
-                "Actual Invested",
-                f"${actual_invested:,.2f}",
-                f"{investment_efficiency:.1f}% efficiency"
+                label="Actual Invested",
+                value=f"${actual_invested:,.2f}",
+                delta=f"{investment_efficiency:.1f}% efficiency"
             )
         with col3:
             st.metric(
-                "Leftover Cash",
-                f"${leftover_cash:,.2f}",
-                f"{(leftover_cash/portfolio_data['investment_amount']*100):.1f}%"
+                label="Leftover Cash",
+                value=f"${leftover_cash:,.2f}",
+                delta=f"{(leftover_cash/portfolio_data['investment_amount']*100):.1f}%"
             )
         
         # Show info about leftover cash
         if leftover_cash > 10:  # Only show if significant leftover
-            st.info(f"💡 **Note:** ${leftover_cash:,.2f} is leftover cash (not invested) because we only buy whole shares. This is normal and expected.")
+            st.info(f"Note: ${leftover_cash:,.2f} is leftover cash (not invested) because we only buy whole shares. This is normal and expected.")
     
     st.markdown("<br>", unsafe_allow_html=True)
     
-    # Selected strategies in a cleaner format
+    # Selected strategies with enhanced cards
     with st.container():
-        st.markdown("### 📋 Investment Strategies")
+        st.markdown("### Investment Strategies")
         strategy_cols = st.columns(len(portfolio_data['strategies']))
+        colors = [
+            "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+            "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
+            "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
+            "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)",
+            "linear-gradient(135deg, #fa709a 0%, #fee140 100%)"
+        ]
         for idx, strategy in enumerate(portfolio_data['strategies']):
             with strategy_cols[idx]:
-                st.markdown(f"<div style='padding: 10px; background-color: #f0f2f6; border-radius: 5px; text-align: center;'><strong>✅ {strategy}</strong></div>", 
-                           unsafe_allow_html=True)
+                color = colors[idx % len(colors)]
+                st.markdown(f"""
+                    <div style='background: {color}; padding: 1.2rem; border-radius: 10px; 
+                                text-align: center; color: white; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+                                transition: transform 0.2s;'>
+                        <p style='margin: 0; font-size: 1.1rem; font-weight: 600;'>{strategy}</p>
+                    </div>
+                """, unsafe_allow_html=True)
     
     st.markdown("<br>", unsafe_allow_html=True)
     
     # Portfolio breakdown section
-    st.markdown("### 📊 Portfolio Breakdown")
+    st.markdown("### Portfolio Breakdown")
     
     # Create portfolio table
     portfolio_table_data = []
@@ -262,7 +483,7 @@ if st.session_state.portfolio_created and st.session_state.portfolio_data:
     col1, col2 = st.columns(2)
     
     with col1:
-        # Pie chart for allocation
+        # Pie chart for allocation with enhanced styling
         allocation_values = [portfolio_data['allocation'][stock] for stock in portfolio_data['stocks']]
         fig_pie = px.pie(
             values=allocation_values,
@@ -271,11 +492,22 @@ if st.session_state.portfolio_created and st.session_state.portfolio_data:
             hole=0.4,
             color_discrete_sequence=px.colors.qualitative.Set3
         )
-        fig_pie.update_traces(textposition='inside', textinfo='percent+label')
+        fig_pie.update_traces(
+            textposition='inside', 
+            textinfo='percent+label',
+            marker=dict(line=dict(color='#FFFFFF', width=2))
+        )
+        fig_pie.update_layout(
+            font=dict(size=12),
+            title_font=dict(size=16, color='#2c3e50'),
+            paper_bgcolor='rgba(0,0,0,0)',
+            plot_bgcolor='rgba(0,0,0,0)',
+            height=400
+        )
         st.plotly_chart(fig_pie, use_container_width=True)
     
     with col2:
-        # Bar chart for current values
+        # Bar chart for current values with enhanced styling
         current_values = [portfolio_data['shares'][stock] * portfolio_data['prices'][stock] 
                          for stock in portfolio_data['stocks']]
         fig_bar = px.bar(
@@ -286,18 +518,31 @@ if st.session_state.portfolio_created and st.session_state.portfolio_data:
             color=current_values,
             color_continuous_scale='Blues'
         )
-        fig_bar.update_layout(showlegend=False)
+        fig_bar.update_traces(
+            marker=dict(line=dict(color='#FFFFFF', width=1.5)),
+            texttemplate='$%{y:,.0f}',
+            textposition='outside'
+        )
+        fig_bar.update_layout(
+            showlegend=False,
+            font=dict(size=12),
+            title_font=dict(size=16, color='#2c3e50'),
+            paper_bgcolor='rgba(0,0,0,0)',
+            plot_bgcolor='rgba(0,0,0,0)',
+            height=400,
+            yaxis=dict(tickformat='$,.0f')
+        )
         st.plotly_chart(fig_bar, use_container_width=True)
     
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown("---")
     
     # Portfolio history - Shows "if you invested 5 days ago" performance
-    st.markdown("## 📈 Portfolio Performance History")
+    st.markdown("## Portfolio Performance History")
     
     with st.container():
-        st.markdown("### 📊 5-Day Performance Analysis")
-        st.info("💡 **What this shows:** If you had created this portfolio 5 days ago with the same stocks and shares, here's how it would have performed each day. This helps evaluate whether the investment suggestion is worthwhile.")
+        st.markdown("### 5-Day Performance Analysis")
+        st.info("What this shows: If you had created this portfolio 5 days ago with the same stocks and shares, here's how it would have performed each day. This helps evaluate whether the investment suggestion is worthwhile.")
     
     # Calculate current value
     current_value = portfolio_engine.calculate_portfolio_value(
@@ -350,7 +595,7 @@ if st.session_state.portfolio_created and st.session_state.portfolio_data:
         st.markdown("<br>", unsafe_allow_html=True)
         
         # History table in expandable section
-        with st.expander("📋 Daily Performance Table", expanded=False):
+        with st.expander("Daily Performance Table", expanded=False):
             # Format the dataframe for display with performance indicators
             display_df = history_df.copy()
             display_df['date'] = display_df['date'].dt.strftime('%Y-%m-%d')
@@ -427,9 +672,19 @@ if st.session_state.portfolio_created and st.session_state.portfolio_data:
             showlegend=False,
             yaxis=dict(
                 range=[y_min, y_max],
-                tickformat='$,.2f'
+                tickformat='$,.2f',
+                gridcolor='rgba(0,0,0,0.1)',
+                showgrid=True
             ),
-            height=500
+            height=500,
+            font=dict(size=12),
+            title_font=dict(size=18, color='#2c3e50'),
+            paper_bgcolor='rgba(0,0,0,0)',
+            plot_bgcolor='rgba(0,0,0,0)',
+            xaxis=dict(
+                gridcolor='rgba(0,0,0,0.1)',
+                showgrid=True
+            )
         )
         
         # Add annotations for gain/loss at each point
@@ -469,19 +724,19 @@ if st.session_state.portfolio_created and st.session_state.portfolio_data:
             from_initial = last_value - initial_investment
             from_initial_pct = (from_initial / initial_investment * 100) if initial_investment > 0 else 0
             
-            st.markdown("#### 📊 Performance Summary")
-            col1, col2 = st.columns(2)
-            with col1:
-                if total_change >= 0:
-                    st.success(f"**5-Day Change:**\n\n+${total_change:,.2f}\n({total_change_pct:+.2f}%)")
-                else:
-                    st.error(f"**5-Day Change:**\n\n${total_change:,.2f}\n({total_change_pct:.2f}%)")
-            
-            with col2:
-                if from_initial >= 0:
-                    st.success(f"**vs Initial Investment:**\n\n+${from_initial:,.2f}\n({from_initial_pct:+.2f}%)")
-                else:
-                    st.error(f"**vs Initial Investment:**\n\n${from_initial:,.2f}\n({from_initial_pct:.2f}%)")
+        st.markdown("#### Performance Summary")
+        col1, col2 = st.columns(2)
+        with col1:
+            if total_change >= 0:
+                st.success(f"5-Day Change:\n\n+${total_change:,.2f}\n({total_change_pct:+.2f}%)")
+            else:
+                st.error(f"5-Day Change:\n\n${total_change:,.2f}\n({total_change_pct:.2f}%)")
+        
+        with col2:
+            if from_initial >= 0:
+                st.success(f"vs Initial Investment:\n\n+${from_initial:,.2f}\n({from_initial_pct:+.2f}%)")
+            else:
+                st.error(f"vs Initial Investment:\n\n${from_initial:,.2f}\n({from_initial_pct:.2f}%)")
         
         st.markdown("<br>", unsafe_allow_html=True)
         
@@ -490,15 +745,15 @@ if st.session_state.portfolio_created and st.session_state.portfolio_data:
             if newest_value > portfolio_data['investment_amount']:
                 old_val_str = f"${oldest_value:,.2f}"
                 new_val_str = f"${newest_value:,.2f}"
-                st.success(f"✅ **Investment Evaluation:** This portfolio would have been **profitable** over the last 5 days! The value increased from {old_val_str} to {new_val_str} ({total_change_pct:+.2f}%).")
+                st.success(f"Investment Evaluation: This portfolio would have been profitable over the last 5 days. The value increased from {old_val_str} to {new_val_str} ({total_change_pct:+.2f}%).")
             else:
                 old_val_str = f"${oldest_value:,.2f}"
                 new_val_str = f"${newest_value:,.2f}"
                 st.warning(f"⚠️ **Investment Evaluation:** This portfolio would have shown a **loss** over the last 5 days. The value decreased from {old_val_str} to {new_val_str} ({total_change_pct:.2f}%).")
         else:
-            st.info(f"📊 **Tracking:** Currently showing {len(history_df)} day(s) of history. Full 5-day performance will be available once complete.")
+            st.info(f"Tracking: Currently showing {len(history_df)} day(s) of history. Full 5-day performance will be available once complete.")
     else:
-        st.info("📊 **History Loading:** Calculating historical portfolio values for the last 5 days...")
+        st.info("History Loading: Calculating historical portfolio values for the last 5 days...")
     
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown("---")
@@ -507,7 +762,7 @@ if st.session_state.portfolio_created and st.session_state.portfolio_data:
     col1, col2 = st.columns(2)
     with col1:
         # Refresh button
-        if st.button("🔄 Refresh Portfolio Value", use_container_width=True):
+        if st.button("Refresh Portfolio Value", use_container_width=True):
             with st.spinner("Refreshing stock prices..."):
                 # Get updated prices
                 updated_prices = portfolio_engine.get_current_prices(portfolio_data['stocks'])
@@ -526,26 +781,29 @@ if st.session_state.portfolio_created and st.session_state.portfolio_data:
                 data_manager.add_portfolio_value(st.session_state.portfolio_id, updated_value)
                 
                 st.success(f"Portfolio value updated! Current value: ${updated_value:,.2f}")
+                
+                # Note about market hours (US market: 9:30 AM - 4:00 PM EST = 6:30 AM - 1:00 PM PST)
+                st.info("Note: If prices don't seem to be updating, the market may be closed. US stock market hours are 6:30 AM - 1:00 PM PST (9:30 AM - 4:00 PM EST). During closed hours, prices reflect the last trading day's closing price.")
+                
                 st.rerun()
     
     with col2:
         # Reset button
-        if st.button("🔄 Create New Portfolio", use_container_width=True):
+        if st.button("Create New Portfolio", use_container_width=True):
             st.session_state.portfolio_created = False
             st.session_state.portfolio_id = None
             st.session_state.portfolio_data = None
             st.rerun()
 
 else:
-    # Welcome message
-    st.info("👈 Use the sidebar to configure your investment portfolio")
+    # Simple welcome message
+    st.info("Use the sidebar to configure your investment portfolio. Select your investment amount and 1–2 strategies to get started.")
     
-    # Display strategy information
-    st.header("Available Investment Strategies")
+    st.subheader("Available Investment Strategies")
     
     all_strategies = get_all_strategies()
     for strategy in all_strategies:
-        with st.expander(f"📋 {strategy}"):
+        with st.expander(f"{strategy}"):
             stocks = STRATEGY_MAPPINGS[strategy]["stocks"]
             st.write("**Stocks/ETFs in this strategy:**")
             for stock in stocks:

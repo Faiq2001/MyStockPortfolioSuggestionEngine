@@ -179,8 +179,17 @@ class PortfolioEngine:
             if price_data and ticker in price_data:
                 info = price_data[ticker]
                 if isinstance(info, dict):
-                    # Try different price fields
-                    for key in ['regularMarketPrice', 'currentPrice', 'regularMarketPreviousClose']:
+                    # Try different price fields in order of preference
+                    # During market hours: regularMarketPrice or currentPrice
+                    # After hours: postMarketPrice, preMarketPrice, or regularMarketPreviousClose
+                    price_keys = [
+                        'regularMarketPrice',      # Current market price (during trading hours)
+                        'currentPrice',            # Current price
+                        'postMarketPrice',         # After-hours price
+                        'preMarketPrice',          # Pre-market price
+                        'regularMarketPreviousClose'  # Previous day's close (always available)
+                    ]
+                    for key in price_keys:
                         if key in info and info[key] is not None:
                             price = float(info[key])
                             if price > 0:
@@ -220,8 +229,15 @@ class PortfolioEngine:
                     if ticker in price_data:
                         info = price_data[ticker]
                         if isinstance(info, dict):
-                            # Try different price fields
-                            for key in ['regularMarketPrice', 'currentPrice', 'regularMarketPreviousClose']:
+                            # Try different price fields in order of preference
+                            price_keys = [
+                                'regularMarketPrice',      # Current market price (during trading hours)
+                                'currentPrice',            # Current price
+                                'postMarketPrice',         # After-hours price
+                                'preMarketPrice',          # Pre-market price
+                                'regularMarketPreviousClose'  # Previous day's close (always available)
+                            ]
+                            for key in price_keys:
                                 if key in info and info[key] is not None:
                                     price = float(info[key])
                                     if price > 0:
